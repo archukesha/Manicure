@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Service, BookingState, ServiceCategory, Appointment, Master } from './types';
+import { services as defaultServices, masters as defaultMasters, availableTimes } from './data';
 
 type Tab = 'home' | 'bookings' | 'profile';
 type BookingStep = 'none' | 'service_details' | 'master' | 'datetime' | 'confirm' | 'success';
@@ -36,10 +37,6 @@ export default function App() {
     phone: '',
   });
 
-  const availableTimes = [
-    '10:00', '11:00', '12:00', '13:30', '15:00', '16:30', '18:00', '19:00'
-  ];
-
   useEffect(() => {
     WebApp.ready();
     WebApp.expand();
@@ -60,30 +57,30 @@ export default function App() {
       }));
     }
 
-    // Fetch initial data
-    Promise.all([
-      fetch('/api/services').then(res => res.json()),
-      fetch('/api/masters').then(res => res.json())
-    ]).then(([servicesData, mastersData]) => {
-      setServices(servicesData);
-      setMasters(mastersData);
-      setIsLoading(false);
-    }).catch(console.error);
+    // Load static data for Vercel deployment
+    setServices(defaultServices);
+    setMasters(defaultMasters);
+    setIsLoading(false);
   }, []);
 
   const fetchAppointments = () => {
     if (!booking.phone) return;
-    fetch(`/api/appointments?phone=${encodeURIComponent(booking.phone)}`)
-      .then(res => res.json())
-      .then(data => {
-        // Convert date strings back to Date objects
-        const parsed = data.map((apt: any) => ({
-          ...apt,
-          date: new Date(apt.date)
-        }));
-        setAppointments(parsed);
-      })
-      .catch(console.error);
+    try {
+      const stored = localStorage.getItem('appointments');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        const userApts = parsed
+          .filter((apt: any) => apt.phone === booking.phone)
+          .map((apt: any) => ({
+            ...apt,
+            date: new Date(apt.date)
+          }))
+          .sort((a: any, b: any) => b.date.getTime() - a.date.getTime());
+        setAppointments(userApts);
+      }
+    } catch (e) {
+      console.error('Failed to parse appointments', e);
+    }
   };
 
   useEffect(() => {
@@ -114,24 +111,29 @@ export default function App() {
   const handleConfirm = async () => {
     try {
       WebApp.MainButton.showProgress();
-      const res = await fetch('/api/appointments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          serviceId: booking.service?.id,
-          masterId: booking.master?.id || null,
-          date: booking.date?.toISOString(),
-          time: booking.time,
-          name: booking.name,
-          phone: booking.phone,
-          price: booking.service?.price
-        })
-      });
       
-      if (res.ok) {
-        setBookingStep('success');
-        fetchAppointments();
-      }
+      // Simulate network request for UX
+      await new Promise(resolve => setTimeout(resolve, 800));
+
+      const newApt = {
+        id: Date.now().toString(),
+        service: booking.service,
+        master: booking.master,
+        date: booking.date?.toISOString(),
+        time: booking.time,
+        name: booking.name,
+        phone: booking.phone,
+        status: 'upcoming',
+        price: booking.service?.price
+      };
+
+      const stored = localStorage.getItem('appointments');
+      const allApts = stored ? JSON.parse(stored) : [];
+      allApts.push(newApt);
+      localStorage.setItem('appointments', JSON.stringify(allApts));
+      
+      setBookingStep('success');
+      fetchAppointments();
     } catch (error) {
       console.error('Booking failed', error);
       WebApp.showAlert('Произошла ошибка при записи. Попробуйте еще раз.');
