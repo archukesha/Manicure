@@ -46,7 +46,7 @@ export default function App() {
       document.documentElement.style.setProperty('--color-surface', WebApp.themeParams.bg_color || '#FFFFFF');
       document.documentElement.style.setProperty('--color-text', WebApp.themeParams.text_color || '#1C1C1E');
       document.documentElement.style.setProperty('--color-text-muted', WebApp.themeParams.hint_color || '#8E8E93');
-      document.documentElement.style.setProperty('--color-primary', WebApp.themeParams.button_color || '#000000');
+      document.documentElement.style.setProperty('--color-primary', WebApp.themeParams.button_color || '#22C55E');
     }
 
     const user = WebApp.initDataUnsafe?.user;
@@ -483,7 +483,7 @@ export default function App() {
                             className={`flex flex-col items-center justify-center min-w-[60px] h-[72px] rounded-[20px] transition-colors ${
                               isSelected 
                                 ? 'bg-[var(--color-primary)] text-white' 
-                                : 'bg-white text-[var(--color-text)] border border-[var(--color-border)]'
+                                : 'bg-[var(--color-surface)] text-[var(--color-text)] border border-[var(--color-border)]'
                             }`}
                           >
                             <span className={`text-[12px] font-semibold mb-0.5 ${isSelected ? 'opacity-90' : 'text-[var(--color-text-muted)]'}`}>
@@ -510,7 +510,7 @@ export default function App() {
                             className={`py-3 rounded-[16px] text-[15px] font-semibold transition-colors ${
                               isSelected
                                 ? 'bg-[var(--color-primary)] text-white'
-                                : 'bg-white text-[var(--color-text)] border border-[var(--color-border)] active:bg-black/5'
+                                : 'bg-[var(--color-surface)] text-[var(--color-text)] border border-[var(--color-border)] active:bg-black/5'
                             }`}
                           >
                             {time}
@@ -559,22 +559,22 @@ export default function App() {
                   </div>
 
                   <div className="space-y-3">
-                    <div className="bg-white rounded-[20px] p-1 border border-[var(--color-border)]">
+                    <div className="bg-[var(--color-surface)] rounded-[20px] p-1 border border-[var(--color-border)]">
                       <input
                         type="text"
                         value={booking.name}
                         onChange={e => setBooking(prev => ({ ...prev, name: e.target.value }))}
                         placeholder="Ваше имя"
-                        className="w-full bg-transparent px-4 py-3.5 outline-none font-medium text-[16px]"
+                        className="w-full bg-transparent px-4 py-3.5 outline-none font-medium text-[16px] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]"
                       />
                     </div>
-                    <div className="bg-white rounded-[20px] p-1 border border-[var(--color-border)]">
+                    <div className="bg-[var(--color-surface)] rounded-[20px] p-1 border border-[var(--color-border)]">
                       <input
                         type="tel"
                         value={booking.phone}
                         onChange={e => setBooking(prev => ({ ...prev, phone: e.target.value }))}
                         placeholder="+7 (999) 000-00-00"
-                        className="w-full bg-transparent px-4 py-3.5 outline-none font-medium text-[16px]"
+                        className="w-full bg-transparent px-4 py-3.5 outline-none font-medium text-[16px] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]"
                       />
                     </div>
                   </div>
